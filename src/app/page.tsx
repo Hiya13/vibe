@@ -1,11 +1,9 @@
-import { Button } from "@/components/ui/button";
-
-const Page = () =>{
+import { prisma } from "@/lib/db";
+const Page = async () =>{
+  const posts=await prisma.post.findMany();
   return (
     <div>
-      <Button>
-        Click me
-      </Button>
+      {JSON.stringify(posts,null,2)}
     </div>
   );
 }
