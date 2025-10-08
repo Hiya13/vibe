@@ -1,10 +1,18 @@
-import { prisma } from "@/lib/db";
-const Page = async () =>{
-  const posts=await prisma.post.findMany();
+import { getQueryClient, trpc } from "@/trpc/server";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { Suspense } from "react";
+import { Client } from "./client";
+
+const Page = async ()  =>{
+  const queryClient = getQueryClient();
+  void queryClient.prefetchQuery(trpc.hello.queryOptions({text: "Hiya Prefetch"}))
+  
   return (
-    <div>
-      {JSON.stringify(posts,null,2)}
-    </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+    <Suspense fallback={<p>Loading...</p>}>
+      <Client/>
+    </Suspense>
+    </HydrationBoundary>
   );
 }
 export default Page;
